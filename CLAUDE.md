@@ -13,6 +13,10 @@ Food-ordering app for a university campus. Four services behind an API gateway.
 - Services talk to each other over REST using the URLs in their environment
   (e.g. CATALOG_URL), never through the gateway.
 - Async events go through RabbitMQ, exchange `campuseats.events`.
+- The catalog service is the only source of truth for menu items and prices.
+  The order service fetches them over REST from `CATALOG_URL` and stores a
+  snapshot (name, unit price) on each order line; prices in a request body are
+  never trusted.
 
 ## Routing through the gateway
 - A service exposes `GET /health` and its routes under its plural noun:
@@ -36,6 +40,12 @@ Food-ordering app for a university campus. Four services behind an API gateway.
   Docker uses Postgres.
 - Money is stored as an integer number of centimes, never as a float.
 - Secrets only via environment variables; never commit .env.
+- Pydantic request bodies are named `<Thing>In` and response models
+  `<Thing>Out`; they live in `app/routes.py`. ORM models live in `app/models.py`.
+- Timestamps are stored in UTC using `datetime.now(UTC)` and timezone-aware
+  columns.
+- Never log passwords, tokens, `Authorization` headers or request bodies;
+  log resource ids and user ids only.
 
 ## Commands
 - make install   — install dev dependencies
