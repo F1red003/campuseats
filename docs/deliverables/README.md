@@ -26,8 +26,21 @@
   CE-11 (unbounded order history), CE-12 (internal ports + spoofable
   `X-User-Id`), CE-13 (no idempotency on order creation).
 
-## User-side Claude checkpoints
+## Claude account checkpoints — completed 2026-12-29
 
-The Claude account actions cannot be done by the coding agent; follow
-[`claude-prompts.md`](claude-prompts.md) and save the two screenshots as
-`claude-checkpoint-0.png` and `claude-checkpoint-2.png` in this folder.
+Executed in the user's Claude account via their authorized browser session;
+details and observed answers are in [`claude-outputs.md`](claude-outputs.md).
+
+- Atlassian connector connected (custom MCP `https://mcp.atlassian.com/v1/mcp`).
+- Claude Project **CampusEats – Farid ID Aissa** with `CLAUDE.md` uploaded and
+  instruction “Follow CLAUDE.md for every answer.” Memory test answered
+  correctly (order service, its own database).
+- Three skills uploaded and Active: New service, Work ticket, Api contract check.
+- **Checkpoint 0:** [`claude-checkpoint-0.png`](claude-checkpoint-0.png) —
+  Claude listed CE-11/CE-12/CE-13 from Jira.
+- **Checkpoint 2:** [`claude-checkpoint-2.png`](claude-checkpoint-2.png) —
+  Claude named the `new-service` skill and asked for the template files.
+- Supporting screenshots: [`claude-project.png`](claude-project.png),
+  [`claude-skills-uploaded.png`](claude-skills-uploaded.png),
+  [`claude-skill-c-test.png`](claude-skill-c-test.png).
+- Reproducible prompts remain in [`claude-prompts.md`](claude-prompts.md).

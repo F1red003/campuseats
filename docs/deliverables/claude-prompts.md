@@ -1,8 +1,15 @@
 # Claude account steps — prompt pack
 
+> **Status 2026-12-29:** these steps were executed in the user's free Claude
+> account through their authorized Brave browser session. The results and
+> screenshots are recorded in [`claude-outputs.md`](claude-outputs.md)
+> (`claude-checkpoint-0.png`, `claude-checkpoint-2.png`, `claude-project.png`,
+> `claude-skills-uploaded.png`, `claude-skill-c-test.png`). The prompts below
+> remain as the reproducible checklist.
+
 The coding, tests, Docker verification, GitHub PRs and Jira board were completed
-with the AI coding agent. The steps below are the ones that must be clicked
-inside the **user's free Claude account** (`claude.ai`); run them in this order.
+with the AI coding agent. The steps below are the ones that were clicked
+inside the **user's free Claude account** (`claude.ai`).
 Repo: <https://github.com/F1red003/campuseats> · Jira:
 <https://f1red-campuseats.atlassian.net/jira/software/projects/CE/boards/1>
 

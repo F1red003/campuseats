@@ -76,11 +76,25 @@ were run against the code before CE-8/CE-9/CE-10 were fixed:
   duplicate-line cart; the same oversized ids were independently confirmed as
   HTTP 500 in Docker/Postgres. After the fixes all attack tests pass.
 
+## Claude web checkpoints (verified 2026-12-29)
+
+Completed in the user's free Claude account through the authorized Brave
+session; see `docs/deliverables/claude-outputs.md` and the screenshots in
+`docs/deliverables/`:
+
+- Atlassian custom connector connected (`https://mcp.atlassian.com/v1/mcp`);
+  Claude listed open Jira issues CE-11, CE-12, CE-13 (`claude-checkpoint-0.png`).
+- Project **CampusEats – Farid ID Aissa** with `CLAUDE.md` uploaded (3.2 kB)
+  and instruction “Follow CLAUDE.md for every answer.” The memory test
+  correctly answered: order service, its own Postgres database
+  (`claude-project.png`).
+- Three skills Active: New service, Work ticket, Api contract check
+  (`claude-skills-uploaded.png`). `new-service` was named for the catalog
+  scaffold test (`claude-checkpoint-2.png`), and `api-contract-check` was chosen
+  first for the order → catalog call test (`claude-skill-c-test.png`).
+
 ## What is not verified here
 
-- The Claude web checkpoints (Part 0 screenshot, Claude Project with
-  CLAUDE.md, three skills uploaded, Checkpoint 2) are account-side actions;
-  see `docs/deliverables/claude-prompts.md`.
 - Stretch goals CE-7/CE-8 from the lab (order.created event and notification
   service) are not implemented. RabbitMQ is up but idle.
 - Known open defects logged in Jira: CE-11 (unbounded order history), CE-12

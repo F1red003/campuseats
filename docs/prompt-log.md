@@ -6,9 +6,16 @@ The user directed an AI coding agent (OpenCode / DeepSeek V4.1 Flash) with
 tools approved per action: local shell and Docker for tests, GitHub connector
 for branches/PRs/merges, and the user's logged-in Brave session for Jira board
 operations. The agent wrote every code file, ran the tests, and opened/merged
-every PR. The user's Claude account (Project, uploaded skills, Checkpoint 0/2
-screenshots) was not automated; exact prompts for those account-side steps are
-in [`deliverables/claude-prompts.md`](deliverables/claude-prompts.md).
+every PR. On 2026-12-29, after the user offered their Claude account, the agent
+also completed the Claude-web checkpoints in the user's free Claude account via
+their authorized browser session: Atlassian connector connected, Project
+**CampusEats – Farid ID Aissa** created with `CLAUDE.md` and instruction,
+three skills uploaded, and test chats run (`claude-checkpoint-0.png`,
+`claude-checkpoint-2.png`; see
+[`deliverables/claude-outputs.md`](deliverables/claude-outputs.md)). Claude's
+test responses correctly identified the order service/its own DB, loaded
+`new-service` for scaffolding, and chose `api-contract-check` before the
+order → catalog call.
 
 The two tickets with the richest failure/correction history were **CE-2** and
 **CE-4**, so they are logged here.

@@ -5,9 +5,12 @@
 This lab was executed with an AI coding agent (OpenCode / DeepSeek V4.1 Flash)
 directed through tickets, with the user approving each tool category. The
 agent wrote the code, ran pytest/ruff/Docker and maintained GitHub PRs and the
-Jira board. The Claude-web checkpoints are account-side steps prepared as a
-prompt pack for the user. That split matters for this reflection: the failures
-below are real AI-agent failures, not textbook examples.
+Jira board. On 2026-12-29 the Claude-web checkpoints were also completed inside
+the user's free Claude account through their authorized browser session:
+Atlassian connector connected, Project created with `CLAUDE.md`, three skills
+uploaded and tested, and Checkpoint 0/2 screenshots captured. That split
+matters for this reflection: the failures below are real AI-agent failures, not
+textbook examples.
 
 **1. Which ticket did the AI finish best, and what made that possible?**
 CE-5 (order history and status). Its acceptance criteria were local to one
