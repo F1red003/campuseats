@@ -83,6 +83,20 @@ def create_order(
     user_id: int = Depends(require_user_id),
     db: Session = Depends(get_db),
 ) -> Order:
+    quantities: dict[int, int] = {}
+    for requested in body.items:
+        quantities[requested.menu_item_id] = (
+            quantities.get(requested.menu_item_id, 0) + requested.quantity
+        )
+    for menu_item_id, quantity in quantities.items():
+        if quantity > MAX_QUANTITY:
+            raise ApiError(
+                422,
+                "VALIDATION_ERROR",
+                f"body.items: total quantity for menu item {menu_item_id} must be at most "
+                f"{MAX_QUANTITY}.",
+            )
+
     try:
         menu = fetch_menu(body.restaurant_id, transport=request.app.state.catalog_transport)
     except CatalogNotFound as exc:
@@ -93,28 +107,28 @@ def create_order(
     menu_by_id: dict[int, CatalogItem] = {item.id: item for item in menu}
     lines: list[OrderItem] = []
     total_centimes = 0
-    for requested in body.items:
-        item = menu_by_id.get(requested.menu_item_id)
+    for menu_item_id, quantity in quantities.items():
+        item = menu_by_id.get(menu_item_id)
         if item is None:
             raise ApiError(
                 404,
                 "MENU_ITEM_NOT_FOUND",
-                f"Menu item {requested.menu_item_id} is not on this restaurant's menu.",
+                f"Menu item {menu_item_id} is not on this restaurant's menu.",
             )
         if not item.available:
             raise ApiError(
                 409,
                 "ITEM_UNAVAILABLE",
-                f"Menu item {requested.menu_item_id} is not available.",
+                f"Menu item {menu_item_id} is not available.",
             )
-        line_total = item.price_centimes * requested.quantity
+        line_total = item.price_centimes * quantity
         total_centimes += line_total
         lines.append(
             OrderItem(
                 menu_item_id=item.id,
                 name=item.name,
                 unit_price_centimes=item.price_centimes,
-                quantity=requested.quantity,
+                quantity=quantity,
                 line_total_centimes=line_total,
             )
         )
