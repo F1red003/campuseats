@@ -4,6 +4,7 @@ from datetime import datetime
 
 from fastapi import APIRouter, Depends, Header, Request
 from pydantic import BaseModel, ConfigDict, Field
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.catalog import CatalogItem, CatalogNotFound, CatalogUnavailable, fetch_menu
@@ -128,4 +129,41 @@ def create_order(
     db.add(order)
     db.commit()
     db.refresh(order)
+    return order
+
+
+@router.get(
+    "",
+    response_model=list[OrderOut],
+    summary="List my orders",
+    description=(
+        "Returns the authenticated user's orders, newest first, with their items and "
+        "status. Orders are read from order_db snapshots; catalog is not called."
+    ),
+)
+def list_orders(
+    user_id: int = Depends(require_user_id),
+    db: Session = Depends(get_db),
+) -> list[Order]:
+    query = select(Order).where(Order.user_id == user_id).order_by(Order.id.desc())
+    return list(db.scalars(query))
+
+
+@router.get(
+    "/{order_id}",
+    response_model=OrderOut,
+    summary="Get one of my orders",
+    description=(
+        "Returns one order with its items and status if it belongs to the authenticated "
+        "user. Unknown orders and other users' orders return 404 ORDER_NOT_FOUND."
+    ),
+)
+def get_order(
+    order_id: int,
+    user_id: int = Depends(require_user_id),
+    db: Session = Depends(get_db),
+) -> Order:
+    order = db.get(Order, order_id)
+    if order is None or order.user_id != user_id:
+        raise ApiError(404, "ORDER_NOT_FOUND", "Order not found.")
     return order
