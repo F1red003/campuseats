@@ -125,6 +125,46 @@ def test_client_supplied_prices_are_ignored(client, catalog):
         assert line.unit_price_centimes == 850
 
 
+def test_duplicate_lines_over_limit_are_rejected(client, catalog):
+    body = {"restaurant_id": 1, "items": [{"menu_item_id": 1, "quantity": 50}] * 50}
+    response = client.post("/orders", json=body, headers=headers())
+    assert response.status_code == 422
+    body = response.json()
+    assert body["error"]["code"] == "VALIDATION_ERROR"
+    assert body["error"]["message"] == (
+        "body.items: total quantity for menu item 1 must be at most 50."
+    )
+    assert catalog == []
+    assert count_orders() == 0
+
+
+def test_duplicate_lines_slightly_over_limit_are_rejected(client, catalog):
+    items = [{"menu_item_id": 1, "quantity": 20}, {"menu_item_id": 1, "quantity": 31}]
+    response = client.post("/orders", json={"restaurant_id": 1, "items": items}, headers=headers())
+    assert response.status_code == 422
+    assert response.json()["error"]["code"] == "VALIDATION_ERROR"
+    assert count_orders() == 0
+
+
+def test_duplicate_lines_within_limit_are_merged(client, catalog):
+    items = [
+        {"menu_item_id": 1, "quantity": 20},
+        {"menu_item_id": 2, "quantity": 1},
+        {"menu_item_id": 1, "quantity": 30},
+    ]
+    response = client.post("/orders", json={"restaurant_id": 1, "items": items}, headers=headers())
+    assert response.status_code == 201
+    order = response.json()
+    assert len(order["items"]) == 2
+    assert [item["menu_item_id"] for item in order["items"]] == [1, 2]
+    assert order["items"][0]["quantity"] == 50
+    assert order["items"][0]["line_total_centimes"] == 50 * 850
+    assert order["total_centimes"] == 50 * 850 + 300
+    with SessionLocal() as db:
+        stored_lines = db.scalars(select(OrderItem).where(OrderItem.order_id == order["id"])).all()
+        assert len(stored_lines) == 2
+
+
 def test_order_totals_are_exact_integer_centimes(client, catalog):
     body = {"restaurant_id": 1, "items": [{"menu_item_id": 1, "quantity": 50}]}
     response = client.post("/orders", json=body, headers=headers())
