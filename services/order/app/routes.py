@@ -2,7 +2,7 @@
 
 from datetime import datetime
 
-from fastapi import APIRouter, Depends, Header, Request
+from fastapi import APIRouter, Depends, Header, Path, Request
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -173,7 +173,7 @@ def list_orders(
     ),
 )
 def get_order(
-    order_id: int,
+    order_id: int = Path(gt=0, le=MAX_ID),
     user_id: int = Depends(require_user_id),
     db: Session = Depends(get_db),
 ) -> Order:
