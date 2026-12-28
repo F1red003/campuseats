@@ -116,3 +116,13 @@ async def forward(noun: str, rest: str, request: Request) -> Response:
         if k.lower() not in HOP_BY_HOP and k.lower() != "content-encoding"
     }
     return Response(upstream.content, status_code=upstream.status_code, headers=response_headers)
+
+
+@app.api_route(
+    "/api/{noun}",
+    methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
+    summary="Forward to a service root",
+    description="Forwards /api/<noun> to the service that owns <noun> without a redirect.",
+)
+async def forward_noun_root(noun: str, request: Request) -> Response:
+    return await forward(noun, "", request)

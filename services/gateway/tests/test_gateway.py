@@ -58,6 +58,34 @@ def test_spoofed_user_id_is_removed_on_public_routes(client, calls):
     assert "x-user-id" not in calls[0].headers
 
 
+def test_noun_root_without_trailing_slash_forwards_without_redirect(client, calls):
+    response = client.get("/api/restaurants", follow_redirects=False)
+    assert response.status_code == 200
+    assert str(calls[0].url) == "http://catalog:8002/restaurants"
+
+
+def test_trailing_slash_root_still_works(client, calls):
+    response = client.get("/api/restaurants/", follow_redirects=False)
+    assert response.status_code == 200
+    assert str(calls[0].url) == "http://catalog:8002/restaurants"
+
+
+def test_orders_root_without_trailing_slash_requires_token(client, calls):
+    response = client.get("/api/orders", follow_redirects=False)
+    assert response.status_code == 401
+    assert response.json()["error"]["code"] == "UNAUTHORIZED"
+    assert calls == []
+
+
+def test_create_order_without_trailing_slash_forwards_user_id(client, calls):
+    response = client.post(
+        "/api/orders", json={"items": []}, headers=auth(make_token(42)), follow_redirects=False
+    )
+    assert response.status_code == 200
+    assert calls[0].url.path == "/orders"
+    assert calls[0].headers["x-user-id"] == "42"
+
+
 def test_unknown_noun_is_404(client):
     response = client.get("/api/payments/1")
     assert response.status_code == 404
