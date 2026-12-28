@@ -1,6 +1,6 @@
 """HTTP routes for the catalog service under the /restaurants noun."""
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Path
 from pydantic import BaseModel, ConfigDict
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -10,6 +10,8 @@ from app.errors import ApiError
 from app.models import MenuItem, Restaurant
 
 router = APIRouter(prefix="/restaurants", tags=["restaurants"])
+
+MAX_ID = 2_147_483_647
 
 
 class RestaurantOut(BaseModel):
@@ -48,7 +50,9 @@ def list_restaurants(db: Session = Depends(get_db)) -> list[Restaurant]:
         "with available=false. Returns 404 RESTAURANT_NOT_FOUND for an unknown restaurant id."
     ),
 )
-def get_menu(restaurant_id: int, db: Session = Depends(get_db)) -> list[MenuItem]:
+def get_menu(
+    restaurant_id: int = Path(gt=0, le=MAX_ID), db: Session = Depends(get_db)
+) -> list[MenuItem]:
     if db.get(Restaurant, restaurant_id) is None:
         raise ApiError(404, "RESTAURANT_NOT_FOUND", "Restaurant not found.")
     items = select(MenuItem).where(MenuItem.restaurant_id == restaurant_id).order_by(MenuItem.id)
