@@ -13,3 +13,4 @@ key,type,summary,status,points,labels
 "CE-12","Bug","Internal service ports bypass gateway JWT: direct order access with spoofed X-User-Id","To Do","3","bug;gateway;order;review"
 "CE-13","Bug","Order creation is not idempotent: retries create duplicate orders","To Do","3","bug;order;review"
 "CE-14","Task","Project setup: CLAUDE.md conventions, api-contract-check skill (PR #1)","Done","1","setup;task"
+"CE-15","Task","Document lab deliverables: README, verification, metrics, prompt log, reflection, Claude prompt pack","Done","2","docs;task"
