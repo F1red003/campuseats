@@ -17,6 +17,7 @@ async def lifespan(_: FastAPI):
 
 
 app = FastAPI(title=f"CampusEats {SERVICE_NAME} service", lifespan=lifespan)
+app.state.catalog_transport = None  # tests swap in an httpx.MockTransport
 install_error_handlers(app)
 app.include_router(router)
 
